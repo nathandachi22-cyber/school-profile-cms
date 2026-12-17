@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
 
 export default defineConfig(({ command }) => ({
-  base: command === 'build' ? '/school-profile-cms/' : '/',
+  base: command === 'build' && !process.env.VERCEL ? '/school-profile-cms/' : '/',
   plugins: [
     {
       name: 'root-index',
