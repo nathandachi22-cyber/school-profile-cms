@@ -106,6 +106,9 @@ const defaultSettings: SiteSettings = {
     isPublic: true,
 };
 
+const LOGIN_USER = 'Admin';
+const LOGIN_PASSWORD = 'Admin123';
+
 function readStored<T>(key: string, fallback: T): T {
     try {
         const saved = window.localStorage.getItem(key);
@@ -124,7 +127,11 @@ const App: React.FC = () => {
     const [admissions, setAdmissions] = useState<Admissions>(() => readStored('school-admissions', defaultAdmissions));
     const [applicants, setApplicants] = useState<Applicant[]>(() => readStored('school-applicants', []));
     const [settings, setSettings] = useState<SiteSettings>(() => readStored('school-settings', defaultSettings));
-    const [authenticated, setAuthenticated] = useState(true);
+    const [authenticated, setAuthenticated] = useState(false);
+    const [username, setUsername] = useState('');
+    const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
+    const [loginError, setLoginError] = useState('');
     const [notice, setNotice] = useState('');
     const [helpOpen, setHelpOpen] = useState(false);
 
@@ -170,6 +177,16 @@ const App: React.FC = () => {
         setNotice('Profil sekolah berhasil disimpan.');
     };
 
+    const handleLogin = (event: FormEvent<HTMLFormElement>) => {
+        event.preventDefault();
+        if (username !== LOGIN_USER || password !== LOGIN_PASSWORD) {
+            setLoginError('User atau kata sandi salah.');
+            return;
+        }
+        setLoginError('');
+        setAuthenticated(true);
+    };
+
     const addMedia = (event: ChangeEvent<HTMLInputElement>) => {
         const files = Array.from(event.currentTarget.files || []);
         files.forEach((file) => {
@@ -193,10 +210,16 @@ const App: React.FC = () => {
                     <p className="eyebrow">RUANG KERJA SEKOLAH</p>
                     <h1>Selamat datang<br />kembali.</h1>
                     <p className="muted">Masuk untuk mengelola informasi sekolah Anda.</p>
-                    <form onSubmit={(event) => { event.preventDefault(); setAuthenticated(true); }}>
-                        <label>Email<input type="email" defaultValue="admin@smanusantara.sch.id" required /></label>
-                        <label>Kata sandi<input type="password" defaultValue="sekolah123" required /></label>
-                        <button className="button button-primary button-wide" type="submit">Masuk ke ruang kerja <span aria-hidden="true">-&gt;</span></button>
+                    <form onSubmit={handleLogin}>
+                        <label>User<input type="text" value={username} onChange={(event) => { setUsername(event.currentTarget.value); setLoginError(''); }} autoComplete="username" required aria-invalid={loginError ? true : undefined} aria-describedby={loginError ? 'login-error' : undefined} /></label>
+                        <label>Kata sandi
+                            <span className="password-field">
+                                <input type={showPassword ? 'text' : 'password'} value={password} onChange={(event) => { setPassword(event.currentTarget.value); setLoginError(''); }} autoComplete="current-password" required aria-invalid={loginError ? true : undefined} aria-describedby={loginError ? 'login-error' : undefined} />
+                                <button type="button" className="password-toggle" onClick={() => setShowPassword((visible) => !visible)} aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi'}>{showPassword ? 'Sembunyikan' : 'Lihat'}</button>
+                            </span>
+                        </label>
+                        {loginError && <p id="login-error" className="login-error" role="alert">{loginError}</p>}
+                        <button className="button button-primary button-wide" type="submit">Masuk <span aria-hidden="true">-&gt;</span></button>
                     </form>
                     <p className="login-note">Mode pratinjau lokal. Form ini tidak mengirim data ke server.</p>
                 </section>

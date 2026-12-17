@@ -1,6 +1,20 @@
 import { defineConfig } from 'vite';
 
-export default defineConfig({
+export default defineConfig(({ command }) => ({
+  base: command === 'build' ? '/school-profile-cms/' : '/',
+  plugins: [
+    {
+      name: 'root-index',
+      configureServer(server) {
+        server.middlewares.use((request, _response, next) => {
+          if (request.url === '/') {
+            request.url = '/index.html';
+          }
+          next();
+        });
+      },
+    },
+  ],
   server: {
     port: 3000,
     open: true,
@@ -14,4 +28,4 @@ export default defineConfig({
       '@': '/src',
     },
   },
-});
+}));

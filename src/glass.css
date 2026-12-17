@@ -531,6 +531,34 @@ body::before {
   box-shadow: 0 0 0 3px rgba(117, 177, 137, 0.14);
 }
 
+.login-error {
+  margin: -8px 0 0;
+  color: #b54040;
+  font-size: 10px;
+}
+
+.password-field {
+  position: relative;
+  display: block;
+}
+
+.password-field input {
+  padding-right: 80px;
+}
+
+.password-toggle {
+  position: absolute;
+  top: 50%;
+  right: 10px;
+  border: 0;
+  background: transparent;
+  color: #397354;
+  font-size: 9px;
+  font-weight: 700;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+
 .preview-card {
   background: rgba(234, 243, 231, 0.76);
 }
